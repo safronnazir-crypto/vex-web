@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020814">
+<title>VEX</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--c:#00f5ff;--c2:#7c3aed;--c3:#00ff88;--dark:#020814;--border:rgba(0,245,255,0.2);--glow:0 0 20px rgba(0,245,255,0.4)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--dark);color:#c8e8ff;font-family:'Rajdhani',sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.nebula{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.13;animation:nebFloat 25s ease-in-out infinite alternate}
+.n1{width:700px;height:500px;background:radial-gradient(circle,#7c3aed,transparent);top:-150px;left:-200px}
+.n2{width:600px;height:600px;background:radial-gradient(circle,#0044ff,transparent);top:20%;right:-200px;animation-delay:-10s}
+.n3{width:500px;height:400px;background:radial-gradient(circle,#00f5ff,transparent);bottom:-100px;left:10%;animation-delay:-18s}
+@keyframes nebFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,25px) scale(1.08)}}
+
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle linear infinite}
+@keyframes twinkle{0%,100%{opacity:.1}50%{opacity:.9}}
+
+#fireflies{position:fixed;inset:0;z-index:0;pointer-events:none}
+.ff{position:absolute;width:3px;height:3px;border-radius:50%;background:#00ff88;box-shadow:0 0 8px #00ff88,0 0 16px rgba(0,255,136,0.3);animation:ffMove linear infinite;opacity:0}
+@keyframes ffMove{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}85%{opacity:.5}100%{transform:translate(var(--tx),var(--ty));opacity:0}}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity 1.2s ease}
+#splash.hide{opacity:0;pointer-events:none}
+.scanline{position:absolute;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);top:0;animation:scanDown 2.5s ease 0.2s;opacity:0}
+@keyframes scanDown{0%{top:0;opacity:.8}100%{top:100%;opacity:0}}
+
+.sword-scene{width:120px;height:260px;position:relative;margin-bottom:24px;animation:swordDrop 1.4s cubic-bezier(0.22,1,0.36,1) 0.4s forwards;opacity:0;transform:translateY(-100px) rotate(-5deg)}
+@keyframes swordDrop{0%{opacity:0;transform:translateY(-100px) rotate(-5deg)}65%{transform:translateY(8px) rotate(1deg)}100%{opacity:1;transform:translateY(0) rotate(0)}}
+
+.splash-title{font-family:'Orbitron',sans-serif;font-size:52px;font-weight:900;letter-spacing:14px;color:var(--c);text-shadow:0 0 60px var(--c),0 0 120px rgba(0,245,255,0.2);animation:titleReveal 1s cubic-bezier(0.22,1,0.36,1) 1.6s forwards;opacity:0}
+@keyframes titleReveal{0%{opacity:0;letter-spacing:30px}100%{opacity:1;letter-spacing:14px}}
+.splash-sub{font-size:10px;letter-spacing:6px;color:rgba(0,245,255,0.45);margin-top:8px;animation:fadeUp .8s ease 2.1s forwards;opacity:0}
+.splash-bar{width:160px;height:1px;background:rgba(0,245,255,0.1);margin-top:24px;overflow:hidden;animation:fadeUp .5s ease 2.4s forwards;opacity:0}
+.splash-bar-fill{height:100%;background:linear-gradient(90deg,transparent,var(--c),transparent);animation:barFill 1.8s ease 2.6s forwards;width:0}
+@keyframes barFill{to{width:100%}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes glowIn{to{opacity:1}}
+@keyframes vineGrow{to{stroke-dashoffset:0}}
+@keyframes leafIn{to{opacity:1}}
+
+/* LAYOUT */
+#app{display:flex;flex:1;overflow:hidden;position:relative;z-index:1}
+#sidebar{width:265px;background:rgba(1,8,22,0.97);border-right:1px solid var(--border);display:flex;flex-direction:column;position:absolute;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .3s cubic-bezier(0.4,0,0.2,1)}
+#sidebar.open{transform:translateX(0)}
+.s-head{padding:18px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.s-title{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--c);letter-spacing:3px}
+.btn-x{background:none;border:1px solid var(--border);color:var(--c);width:28px;height:28px;border-radius:3px;cursor:pointer;font-size:13px;display:grid;place-items:center}
+.btn-new{margin:10px 14px;padding:10px;background:rgba(0,245,255,0.07);border:1px solid var(--border);color:var(--c);border-radius:4px;font-family:'Rajdhani',sans-serif;font-size:14px;letter-spacing:1px;cursor:pointer;transition:all .2s;text-align:center}
+.btn-new:hover{background:rgba(0,245,255,0.15);box-shadow:var(--glow)}
+.s-list{flex:1;overflow-y:auto;padding:6px 8px}
+.s-list::-webkit-scrollbar{width:2px}
+.s-list::-webkit-scrollbar-thumb{background:var(--border)}
+.s-item{padding:10px 12px;border-radius:4px;cursor:pointer;border:1px solid transparent;margin-bottom:3px;transition:all .2s;position:relative}
+.s-item:hover{background:rgba(0,245,255,0.05);border-color:var(--border)}
+.s-item.active{background:rgba(0,245,255,0.08);border-color:rgba(0,245,255,0.25)}
+.s-item-t{font-size:13px;color:#c8e8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:22px}
+.s-item-d{font-size:10px;color:rgba(200,232,255,0.35);margin-top:3px}
+.s-del{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:rgba(255,80,80,0.4);background:none;border:none;cursor:pointer;font-size:17px;opacity:0;transition:opacity .2s;padding:2px 4px}
+.s-item:hover .s-del{opacity:1}
+.overlay{position:fixed;inset:0;z-index:19;display:none;background:rgba(0,0,0,0.3)}
+.overlay.show{display:block}
+
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{padding:13px 16px;padding-top:calc(13px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--border);background:rgba(1,8,22,0.92);backdrop-filter:blur(12px);display:flex;align-items:center;gap:11px}
+.btn-menu{background:none;border:1px solid var(--border);color:var(--c);width:34px;height:34px;border-radius:3px;display:grid;place-items:center;cursor:pointer;font-size:17px;flex-shrink:0;transition:all .2s}
+.btn-menu:hover{background:rgba(0,245,255,0.08);box-shadow:var(--glow)}
+.orb{width:36px;height:36px;border:1.5px solid var(--c);border-radius:50%;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-size:10px;color:var(--c);box-shadow:var(--glow);animation:orbPulse 4s ease infinite;flex-shrink:0}
+@keyframes orbPulse{0%,100%{box-shadow:var(--glow)}50%{box-shadow:0 0 28px rgba(0,245,255,0.7),0 0 50px rgba(0,245,255,0.2)}}
+.hinfo h1{font-family:'Orbitron',sans-serif;font-size:13px;color:var(--c);letter-spacing:3px}
+.hstatus{font-size:10px;color:rgba(0,245,255,0.5);letter-spacing:2px;margin-top:2px}
+
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:13px}
+#chat::-webkit-scrollbar{width:2px}
+#chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.msg{max-width:88%;padding:11px 15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;animation:msgIn .35s cubic-bezier(0.22,1,0.36,1)}
+@keyframes msgIn{0%{opacity:0;transform:translateY(10px) scale(0.98)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.bot{align-self:flex-start;background:rgba(0,18,45,0.85);border:1px solid var(--border);border-left:2px solid var(--c);border-radius:0 10px 10px 10px;box-shadow:-2px 0 15px rgba(0,245,255,0.1)}
+.bot::before{content:'VEX';display:block;font-family:'Orbitron',sans-serif;font-size:8px;color:var(--c);letter-spacing:2px;margin-bottom:5px;opacity:.6}
+.user{align-self:flex-end;background:rgba(0,35,75,0.75);border:1px solid rgba(0,80,200,0.3);border-right:2px solid #0066ff;border-radius:10px 0 10px 10px;box-shadow:2px 0 15px rgba(0,80,255,0.1)}
+.user::after{content:'YOU';display:block;font-family:'Orbitron',sans-serif;font-size:8px;color:#0088ff;letter-spacing:2px;margin-top:5px;opacity:.6;text-align:right}
+
+.thinking{align-self:flex-start;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(0,18,45,0.85);border:1px solid var(--border);border-left:2px solid var(--c);border-radius:0 10px 10px 10px}
+.ring{width:16px;height:16px;border:2px solid transparent;border-top-color:var(--c);border-right-color:rgba(0,245,255,0.3);border-radius:50%;animation:spin .6s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.runes{display:flex;gap:5px}
+.rune{font-family:'Orbitron',sans-serif;font-size:14px;color:var(--c);text-shadow:0 0 10px var(--c);animation:runeFlip .45s ease-in-out infinite}
+.rune:nth-child(2){animation-delay:.15s}
+.rune:nth-child(3){animation-delay:.3s}
+@keyframes runeFlip{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.15;transform:scale(0.8)}}
+
+footer{padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border);background:rgba(1,8,22,0.92);backdrop-filter:blur(12px);display:flex;gap:8px;align-items:center}
+#message{flex:1;background:rgba(0,12,30,0.9);color:#c8e8ff;border:1px solid var(--border);border-radius:4px;padding:11px 14px;font-family:'Rajdhani',sans-serif;font-size:15px;outline:none;transition:border-color .3s,box-shadow .3s}
+#message:focus{border-color:var(--c);box-shadow:0 0 10px rgba(0,245,255,0.12)}
+#message::placeholder{color:rgba(200,232,255,0.25)}
+#send{background:transparent;border:1.5px solid var(--c);color:var(--c);border-radius:4px;padding:9px 15px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0}
+#send:hover{background:rgba(0,245,255,0.08);box-shadow:var(--glow)}
+#send:disabled{opacity:.3;cursor:not-allowed}
+
+.copy-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;background:transparent;border:none;color:rgba(0,245,255,0.6);font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:1px;cursor:pointer;padding:4px 6px;border-radius:3px}
+.copy-btn:hover{color:var(--c);background:rgba(0,245,255,0.08)}
+.code-wrap{position:relative;margin:8px 0}
+.code-wrap pre{background:rgba(0,8,20,0.9);border:1px solid var(--border);border-radius:4px;padding:12px;overflow-x:auto;font-family:monospace;font-size:12px;white-space:pre}
+.code-copy{position:absolute;top:6px;right:6px;background:rgba(0,20,40,0.9);border:1px solid var(--border);color:var(--c);font-size:11px;padding:3px 8px;border-radius:3px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="bg"><div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div></div>
+<div id="stars"></div>
+<div id="fireflies"></div>
+
+<div id="splash">
+  <div class="scanline"></div>
+  <div class="sword-scene">
+    <svg viewBox="0 0 120 260" xmlns="http://www.w3.org/2000/svg" width="120" height="260" style="overflow:visible">
+      <defs>
+        <filter id="glow" x="-60%" y="-30%" width="220%" height="160%">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow2" x="-100%" y="-30%" width="300%" height="160%">
+          <feGaussianBlur stdDeviation="12" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="softglow" x="-50%" y="-20%" width="200%" height="140%">
+          <feGaussianBlur stdDeviation="3" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <linearGradient id="bladeG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="30%" stop-color="#80eeff" stop-opacity="0.9"/>
+          <stop offset="70%" stop-color="#00f5ff" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.4"/>
+        </linearGradient>
+        <linearGradient id="bladeGlowG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.9"/>
+          <stop offset="60%" stop-color="#00f5ff" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="handleG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#001830"/>
+          <stop offset="50%" stop-color="#003060"/>
+          <stop offset="100%" stop-color="#001830"/>
+        </linearGradient>
+      </defs>
+
+      <!-- BLADE OUTER GLOW -->
+      <polygon points="60,8 72,135 60,152 48,135" fill="url(#bladeGlowG)" filter="url(#glow2)" opacity="0" style="animation:glowIn 1s ease 1.6s forwards"/>
+
+      <!-- BLADE MAIN BODY -->
+      <polygon points="60,8 70,135 60,152 50,135" fill="url(#bladeG)" filter="url(#glow)" opacity="0" style="animation:glowIn 1.2s ease 1.5s forwards"/>
+
+      <!-- BLADE FULLER (center groove) -->
+      <line x1="60" y1="12" x2="60" y2="140" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" opacity="0" style="animation:glowIn 1s ease 1.8s forwards"/>
+
+      <!-- BLADE EDGE SHIMMER -->
+      <line x1="60" y1="8" x2="70" y2="135" stroke="rgba(255,255,255,0.15)" stroke-width="0.5" opacity="0" style="animation:glowIn 1s ease 1.9s forwards"/>
+      <line x1="60" y1="8" x2="50" y2="135" stroke="rgba(255,255,255,0.15)" stroke-width="0.5" opacity="0" style="animation:glowIn 1s ease 1.9s forwards"/>
+
+      <!-- RUNES ON BLADE -->
+      <text x="55" y="50" font-size="9" fill="rgba(0,245,255,0.7)" font-family="serif" filter="url(#softglow)" opacity="0" style="animation:glowIn .6s ease 2.6s forwards">ᚢ</text>
+      <text x="55" y="72" font-size="9" fill="rgba(0,245,255,0.6)" font-family="serif" filter="url(#softglow)" opacity="0" style="animation:glowIn .6s ease 2.8s forwards">ᚱ</text>
+      <text x="55" y="94" font-size="9" fill="rgba(0,245,255,0.5)" font-family="serif" filter="url(#softglow)" opacity="0" style="animation:glowIn .6s ease 3s forwards">ᚦ</text>
+      <text x="55" y="116" font-size="9" fill="rgba(0,245,255,0.4)" font-family="serif" filter="url(#softglow)" opacity="0" style="animation:glowIn .6s ease 3.2s forwards">ᚷ</text>
+
+      <!-- CROSSGUARD -->
+      <path d="M25,148 Q35,140 60,143 Q85,140 95,148 Q88,158 75,155 Q60,158 45,155 Q32,158 25,148Z" fill="rgba(0,40,80,0.8)" stroke="#00f5ff" stroke-width="1.5" filter="url(#glow)" opacity="0" style="animation:glowIn 1s ease 1.9s forwards"/>
+      <!-- Guard detail ornamen -->
+      <path d="M28,148 Q32,144 40,146" fill="none" stroke="rgba(0,245,255,0.5)" stroke-width="0.8" opacity="0" style="animation:glowIn .5s ease 2.2s forwards"/>
+      <path d="M92,148 Q88,144 80,146" fill="none" stroke="rgba(0,245,255,0.5)" stroke-width="0.8" opacity="0" style="animation:glowIn .5s ease 2.2s forwards"/>
+      <circle cx="60" cy="148" r="4" fill="rgba(0,245,255,0.3)" stroke="#00f5ff" stroke-width="1" filter="url(#softglow)" opacity="0" style="animation:glowIn .5s ease 2.3s forwards"/>
+
+      <!-- HANDLE -->
+      <rect x="55" y="155" width="10" height="44" rx="5" fill="url(#handleG)" stroke="#00f5ff" stroke-width="1" opacity="0" style="animation:glowIn .8s ease 2s forwards"/>
+      <!-- Handle wrap lines -->
+      <line x1="55" y1="164" x2="65" y2="164" stroke="rgba(0,245,255,0.4)" stroke-width="1" opacity="0" style="animation:glowIn .3s ease 2.3s forwards"/>
+      <line x1="55" y1="172" x2="65" y2="172" stroke="rgba(0,245,255,0.4)" stroke-width="1" opacity="0" style="animation:glowIn .3s ease 2.4s forwards"/>
+      <line x1="55" y1="180" x2="65" y2="180" stroke="rgba(0,245,255,0.4)" stroke-width="1" opacity="0" style="animation:glowIn .3s ease 2.5s forwards"/>
+      <line x1="55" y1="188" x2="65" y2="188" stroke="rgba(0,245,255,0.4)" stroke-width="1" opacity="0" style="animation:glowIn .3s ease 2.6s forwards"/>
+
+      <!-- POMMEL -->
+      <path d="M50,199 Q55,193 60,195 Q65,193 70,199 Q65,207 60,205 Q55,207 50,199Z" fill="rgba(0,30,60,0.8)" stroke="#00f5ff" stroke-width="1.5" filter="url(#glow)" opacity="0" style="animation:glowIn .8s ease 2.1s forwards"/>
+      <circle cx="60" cy="200" r="3" fill="#00f5ff" opacity="0" filter="url(#softglow)" style="animation:glowIn .5s ease 2.4s forwards"/>
+
+      <!-- VINES LEFT -->
+      <path d="M50,135 C35,118 28,98 34,78 C26,60 32,42 42,30 C36,18 40,10 44,8" fill="none" stroke="#00cc44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="180" stroke-dashoffset="180" opacity="0.9" style="animation:glowIn .1s ease 1.8s forwards,vineGrow 2s ease 1.8s forwards" filter="url(#softglow)"/>
+      <!-- Vine branch left -->
+      <path d="M34,78 C22,72 16,62 20,52" fill="none" stroke="#00bb44" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="60" stroke-dashoffset="60" style="animation:vineGrow 1s ease 2.5s forwards"/>
+      <path d="M42,45 C30,42 24,35 28,26" fill="none" stroke="#009933" stroke-width="1" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="50" style="animation:vineGrow 1s ease 2.8s forwards"/>
+
+      <!-- VINES RIGHT -->
+      <path d="M70,135 C85,115 90,92 82,72 C90,54 84,36 74,24 C80,14 76,8 72,6" fill="none" stroke="#009933" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="180" stroke-dashoffset="180" opacity="0.85" style="animation:glowIn .1s ease 2s forwards,vineGrow 2s ease 2s forwards" filter="url(#softglow)"/>
+      <!-- Vine branch right -->
+      <path d="M82,72 C94,66 100,55 96,44" fill="none" stroke="#00bb44" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="55" stroke-dashoffset="55" style="animation:vineGrow 1s ease 2.7s forwards"/>
+      <path d="M74,38 C86,34 90,25 85,17" fill="none" stroke="#009933" stroke-width="1" stroke-linecap="round" stroke-dasharray="45" stroke-dashoffset="45" style="animation:vineGrow 1s ease 3s forwards"/>
+
+      <!-- LEAVES -->
+      <ellipse cx="19" cy="55" rx="12" ry="5" fill="rgba(0,170,50,0.5)" stroke="#00cc44" stroke-width="0.9" transform="rotate(-50,19,55)" filter="url(#softglow)" opacity="0" style="animation:leafIn .6s ease 2.9s forwards"/>
+      <ellipse cx="97" cy="47" rx="12" ry="5" fill="rgba(0,150,45,0.45)" stroke="#00bb44" stroke-width="0.9" transform="rotate(45,97,47)" filter="url(#softglow)" opacity="0" style="animation:leafIn .6s ease 3.1s forwards"/>
+      <ellipse cx="26" cy="30" rx="10" ry="4.5" fill="rgba(0,140,40,0.4)" stroke="#00cc44" stroke-width="0.8" transform="rotate(-60,26,30)" filter="url(#softglow)" opacity="0" style="animation:leafIn .6s ease 3.2s forwards"/>
+      <ellipse cx="86" cy="22" rx="10" ry="4" fill="rgba(0,130,38,0.4)" stroke="#00bb44" stroke-width="0.8" transform="rotate(55,86,22)" filter="url(#softglow)" opacity="0" style="animation:leafIn .6s ease 3.3s forwards"/>
+      <ellipse cx="22" cy="76" rx="11" ry="4.5" fill="rgba(0,160,48,0.45)" stroke="#00cc44" stroke-width="0.8" transform="rotate(-40,22,76)" filter="url(#softglow)" opacity="0" style="animation:leafIn .6s ease 3.4s forwards"/>
+      <ellipse cx="96" cy="68" rx="11" ry="4.5" fill="rgba(0,150,45,0.4)" stroke="#00bb44" stroke-width="0.8" transform="rotate(38,96,68)" filter="url(#softglow)" opacity="0" style="animation:leafIn .6s ease 3.5s forwards"/>
+
+      <!-- ENERGY PARTICLES -->
+      <circle cx="45" cy="60" r="1.5" fill="#00f5ff" opacity="0" filter="url(#softglow)" style="animation:glowIn .3s ease 3.2s forwards,particleFloat 3s ease-in-out 3.2s infinite alternate"/>
+      <circle cx="75" cy="45" r="1.2" fill="#00ff88" opacity="0" filter="url(#softglow)" style="animation:glowIn .3s ease 3.4s forwards,particleFloat 2.5s ease-in-out 3.4s infinite alternate"/>
+      <circle cx="38" cy="90" r="1" fill="#00f5ff" opacity="0" filter="url(#softglow)" style="animation:glowIn .3s ease 3.5s forwards,particleFloat 3.5s ease-in-out 3.5s infinite alternate"/>
+    </svg>
+  </div>
+  <div class="splash-title">VEX</div>
+  <div class="splash-sub">VIRTUAL EXISTENCE · SYSTEM v2.0</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<div id="app">
+  <div class="overlay" id="overlay"></div>
+  <div id="sidebar">
+    <div class="s-head">
+      <span class="s-title">// RIWAYAT</span>
+      <button class="btn-x" onclick="closeSidebar()">✕</button>
+    </div>
+    <button class="btn-new" onclick="newChat()">＋ Chat Baru</button>
+    <div class="s-list" id="sList"></div>
+  </div>
+  <div id="main">
+    <header>
+      <button class="btn-menu" onclick="toggleSidebar()">☰</button>
+      <div class="orb">VX</div>
+      <div class="hinfo">
+        <h1>VEX</h1>
+        <div class="hstatus" id="status">● SYSTEM ONLINE</div>
+      </div>
+    </header>
+    <main id="chat"><div class="msg bot">p, VEX online. mau ngapain bre?</div></main>
+    <footer>
+      <input id="message" placeholder="// input command..." autocomplete="off"/>
+      <button id="send">SEND</button>
+    </footer>
+  </div>
+</div>
+
+<style>
+@keyframes particleFloat{0%{transform:translate(0,0)}100%{transform:translate(4px,-8px)}}
+</style>
+
+<script>
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext){return copyText(t)}
+  const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();return Promise.resolve();
+}
+
+function renderBot(el, text){
+  const parts = text.split(/```/);
+  parts.forEach((part, i) => {
+    if (i % 2 === 1) {
+      const code = part.replace(/^[a-zA-Z]*\n/, "");
+      const wrap = document.createElement("div"); wrap.className = "code-wrap";
+      const pre = document.createElement("pre"); pre.textContent = code.replace(/\n$/, "");
+      const cb = document.createElement("button"); cb.className = "code-copy"; cb.textContent = "Salin kode";
+      cb.onclick = () => { copyText(code.replace(/\n$/, "")); cb.textContent = "Tersalin"; setTimeout(() => cb.textContent = "Salin kode", 1500); };
+      wrap.appendChild(pre); wrap.appendChild(cb); el.appendChild(wrap);
+    } else if (part.trim()) {
+      const d = document.createElement("div"); d.style.whiteSpace = "pre-wrap"; d.textContent = part.trim(); el.appendChild(d);
+    }
+  });
+  const b = document.createElement("button"); b.className = "copy-btn"; b.textContent = "⧉ Salin teks";
+  b.onclick = () => { const plain = text.split(/```[\s\S]*?```/).join("").trim(); copyText(plain); b.textContent = "✓ Tersalin"; setTimeout(() => b.textContent = "⧉ Salin teks", 1500); };
+  el.appendChild(b);
+}
+
+const API="https://breai-brain.safronnazir.workers.dev/";
+const TOKEN="alanwalker";
+const RUNES=['α','β','Ω','Σ','λ','φ','Ψ','δ','Γ','Λ','ᚢ','ᚱ','ᚦ'];
+const UID=localStorage.getItem("vex_uid")||(()=>{const id="u_"+Math.random().toString(36).substr(2,12);localStorage.setItem("vex_uid",id);return id})();
+let sid="s_"+Date.now(),hist=[];
+const chatEl=document.getElementById("chat"),inputEl=document.getElementById("message"),sendEl=document.getElementById("send"),statusEl=document.getElementById("status");
+
+function makeStars(){const c=document.getElementById("stars");for(let i=0;i<100;i++){const s=document.createElement("div");s.className="star";const z=Math.random()*2+0.4;s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation-duration:${Math.random()*5+2}s;animation-delay:${Math.random()*6}s`;c.appendChild(s)}}
+
+function makeFF(){const c=document.getElementById("fireflies");for(let i=0;i<18;i++){const f=document.createElement("div");f.className="ff";const tx=(Math.random()-.5)*250,ty=(Math.random()-.5)*250;f.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*100}vh;--tx:${tx}px;--ty:${ty}px;animation-duration:${Math.random()*10+7}s;animation-delay:${Math.random()*10}s`;c.appendChild(f)}}
+
+function hideSplash(){setTimeout(()=>{document.getElementById("splash").classList.add("hide");setTimeout(()=>document.getElementById("splash").remove(),1200)},5000)}
+
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open");document.getElementById("overlay").classList.toggle("show");if(document.getElementById("sidebar").classList.contains("open"))loadSessions()}
+function closeSidebar(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show")}
+document.getElementById("overlay").onclick=closeSidebar;
+
+async function loadSessions(){try{const r=await fetch(`${API}sessions?uid=${UID}`,{headers:{Authorization:"Bearer "+TOKEN}});const d=await r.json();renderSessions(d.sessions||[])}catch{}}
+function renderSessions(sessions){const list=document.getElementById("sList");list.innerHTML="";if(!sessions.length){list.innerHTML='<div style="padding:20px 12px;color:rgba(200,232,255,0.3);font-size:12px;text-align:center">Belum ada riwayat</div>';return}sessions.forEach(s=>{const el=document.createElement("div");el.className="s-item"+(s.id===sid?" active":"");el.innerHTML=`<div class="s-item-t">${s.title||"Chat"}</div><div class="s-item-d">${new Date(s.created).toLocaleDateString('id')}</div><button class="s-del" onclick="delSession(event,'${s.id}')">×</button>`;el.onclick=()=>loadSession(s.id,s.title);list.appendChild(el)})}
+async function loadSession(id,title){sid=id;hist=[];chatEl.innerHTML="";statusEl.textContent="● MEMUAT...";try{const r=await fetch(`${API}history?uid=${UID}&sid=${id}`,{headers:{Authorization:"Bearer "+TOKEN}});const d=await r.json();const msgs=d.messages||[];if(!msgs.length){chatEl.innerHTML=`<div class="msg bot">// melanjutkan: ${title}</div>`;}else{msgs.forEach(m=>{addMsg(m.text,m.role==="user"?"user":"bot");hist.push({role:m.role,text:m.text});});}}catch{chatEl.innerHTML=`<div class="msg bot">// melanjutkan: ${title}</div>`;}statusEl.textContent="● SYSTEM ONLINE";closeSidebar();}
+async function delSession(e,id){e.stopPropagation();await fetch(`${API}?uid=${UID}&sid=${id}`,{method:"DELETE",headers:{Authorization:"Bearer "+TOKEN}});loadSessions()}
+function newChat(){sid="s_"+Date.now();hist=[];chatEl.innerHTML='<div class="msg bot">p, chat baru. gas bre?</div>';closeSidebar()}
+
+function addMsg(text,who){const el=document.createElement("div");el.className="msg "+who;if(who==="bot"){renderBot(el,text)}else{el.textContent=text}chatEl.appendChild(el);chatEl.scrollTop=chatEl.scrollHeight}
+function showThink(){const el=document.createElement("div");el.className="thinking";el.id="think";const ring=document.createElement("div");ring.className="ring";const rw=document.createElement("div");rw.className="runes";for(let i=0;i<3;i++){const r=document.createElement("span");r.className="rune";r.textContent=RUNES[Math.floor(Math.random()*RUNES.length)];setInterval(()=>r.textContent=RUNES[Math.floor(Math.random()*RUNES.length)],380);rw.appendChild(r)}el.appendChild(ring);el.appendChild(rw);chatEl.appendChild(el);chatEl.scrollTop=chatEl.scrollHeight}
+function hideThink(){document.getElementById("think")?.remove()}
+
+async function send(){const text=inputEl.value.trim();if(!text||sendEl.disabled)return;addMsg(text,"user");inputEl.value="";sendEl.disabled=true;statusEl.textContent="● VEX PROCESSING";showThink();try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+TOKEN},body:JSON.stringify({message:text,uid:UID,session_id:sid})});const d=await r.json();hideThink();if(!r.ok)throw new Error(d.error||"error");addMsg(d.reply||"...","bot");hist.push({role:"user",text},{role:"model",text:d.reply});hist=hist.slice(-20);statusEl.textContent="● SYSTEM ONLINE"}catch(err){hideThink();addMsg("error: "+err.message,"bot");statusEl.textContent="● ERROR"}finally{sendEl.disabled=false;inputEl.focus()}}
+
+sendEl.onclick=send;
+inputEl.onkeydown=e=>{if(e.key==="Enter")send()};
+makeStars();makeFF();hideSplash();
+</script>
+</body>
+</html>
